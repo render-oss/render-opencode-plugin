@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url"
 
 const moduleDir = dirname(fileURLToPath(import.meta.url))
 const MANIFEST_NAME = ".render-opencode-manifest.json"
-const ASSET_DIRECTORIES = ["skills", "commands", "agents", "plugins"]
+const ASSET_DIRECTORIES = ["skills", "commands", "agents", "plugins", "shared/references"]
 const RENDER_MCP_CONFIG = {
   type: "remote",
   url: "https://mcp.render.com/mcp",
@@ -32,7 +32,7 @@ export async function installOpenCodeAssets(options = {}) {
   const previous = await readManifest(manifestPath)
   const legacy = await readManifest(join(moduleDir, "legacy-assets.json"))
   const directories = ASSET_DIRECTORIES.filter((name) => name !== "plugins" || options.includePlugin)
-  const belongsToInstall = (path) => directories.includes(path.split("/")[0])
+  const belongsToInstall = (path) => directories.some((dir) => path.startsWith(dir + "/"))
   const next = { ...previous.files }
   const bundled = new Map()
 
@@ -128,7 +128,7 @@ async function readManifest(path) {
   const value = JSON.parse(await readFile(path, "utf8"))
   if (value?.version !== 1 || !isRecord(value.files)) throw new Error(`Invalid Render installation manifest: ${path}`)
   for (const [file, hash] of Object.entries(value.files)) {
-    if (isAbsolute(file) || file.includes("\\") || file.split("/").some((part) => part === ".." || part === "" || part === ".") || !ASSET_DIRECTORIES.includes(file.split("/")[0]) || !/^[a-f0-9]{64}$/.test(hash)) {
+    if (isAbsolute(file) || file.includes("\\") || file.split("/").some((part) => part === ".." || part === "" || part === ".") || !ASSET_DIRECTORIES.some((dir) => file.startsWith(dir + "/")) || !/^[a-f0-9]{64}$/.test(hash)) {
       throw new Error(`Invalid Render installation manifest entry: ${file}`)
     }
   }

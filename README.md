@@ -181,17 +181,7 @@ You can also run:
 
 ## Maintainer workflow
 
-Refresh bundled skills from `render-oss/skills`:
-
-```bash
-./scripts/sync-skills.sh
-```
-
-Use a different source repo or subdirectory:
-
-```bash
-./scripts/sync-skills.sh --repo https://github.com/render-oss/skills --subdir skills
-```
+This repository is published automatically. Don't edit it directly; bundled skills in `assets/opencode/skills/` match [render-oss/skills](https://github.com/render-oss/skills). Report problems as issues.
 
 Verify the package before publishing:
 
