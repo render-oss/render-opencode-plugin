@@ -39,6 +39,19 @@ describe("installOpenCodeAssets", () => {
     expect(result.skipped.length).toBe(0)
   })
 
+  it("installs shared references beside skills and removes obsolete managed copies", async () => {
+    const targetConfigDir = await tempDir()
+    const sourceAssetsDir = await tempDir()
+    const ref = "shared/references/deployments.md"
+    await mkdir(join(sourceAssetsDir, "shared/references"), { recursive: true })
+    await writeFile(join(sourceAssetsDir, ref), "Deployments")
+    await installOpenCodeAssets({ sourceAssetsDir, targetConfigDir })
+    expect(await readFile(join(targetConfigDir, ref), "utf8")).toBe("Deployments")
+    await rm(join(sourceAssetsDir, ref))
+    const result = await installOpenCodeAssets({ sourceAssetsDir, targetConfigDir })
+    expect(result.removed).toContain(join(targetConfigDir, ref))
+  })
+
   it("does not overwrite existing files unless force is enabled", async () => {
     const targetConfigDir = await tempDir()
     const sourceAssetsDir = await tempDir()
